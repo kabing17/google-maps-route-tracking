@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dynamic Route Tracking Map</title>
+
+</head>
+<STYle>
+    /* Page Styling */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #e4ecf7);
+    margin: 0;
+    padding: 20px;
+    color: #333;
+}
+
+/* Map Container */
+#map {
+    height: 500px;
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    border: 2px solid #ffffff;
+}
+
+/* Controls Container */
+.controls {
+    background: #ffffff;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Inputs */
+.controls input,
+.controls select {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.controls input:focus,
+.controls select:focus {
+    border-color: #4A90E2;
+    box-shadow: 0 0 5px rgba(74,144,226,0.4);
+}
+
+/* Buttons */
+.controls button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 6px;
+    background: #4A90E2;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.controls button:hover {
+    background: #357ABD;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #map {
+        height: 400px;
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .controls button {
+        width: 100%;
+    }
+}
+</STYle>
+<body>
+
+    <h1>Route Tracking Map</h1>
+
+    <div class="controls">
+
+        <label>Enter Destination:</label>
+        <input id="destination" type="text" placeholder="Search location">
+
+        <button onclick="calculateRoute()">Get Route</button>
+
+    </div>
+
+    <div id="map"></div>
+
+    <script>
+
+        let map;
+        let directionsService;
+        let directionsRenderer;
+        let currentLocation;
+        let autocomplete;
+        let destinationPlace;
+
+        function initMap() {
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 12,
+                center: { lat: 7.1907, lng: 125.4553 }
+            });
+
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer();
+            directionsRenderer.setMap(map);
+
+            /* AUTOCOMPLETE DESTINATION */
+
+            autocomplete = new google.maps.places.Autocomplete(
+                document.getElementById("destination")
+            );
+
+            autocomplete.addListener("place_changed", function () {
+
+                destinationPlace = autocomplete.getPlace();
+
+            });
+
+            /* GET USER LOCATION */
+
+            if (navigator.geolocation) {
+
+                navigator.geolocation.getCurrentPosition(function (position) {
+
+                    currentLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    map.setCenter(currentLocation);
+
+                    new google.maps.Marker({
+                        position: currentLocation,
+                        map: map,
+                        title: "Your Location"
+                    });
+
+                });
+
+            } else {
+
+                alert("Geolocation not supported");
+
+            }
+
+        }
+
+        /* CALCULATE ROUTE */
+
+        function calculateRoute() {
+
+            if (!destinationPlace || !destinationPlace.geometry) {
+                alert("Please select a destination from suggestions.");
+                return;
+            }
+
+            if (!currentLocation) {
+                alert("Current location not available.");
+                return;
+            }
+
+            const request = {
+
+                origin: currentLocation,
+                destination: destinationPlace.geometry.location,
+                travelMode: google.maps.TravelMode.DRIVING
+
+            };
+
+            directionsService.route(request, function (result, status) {
+
+                if (status === "OK") {
+                    directionsRenderer.setDirections(result);
+                } else {
+                    alert("Route failed: " + status);
+                }
+
+            });
+
+        }
+
+    </script>
+
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDC7jJfgpwDI4SU8CmxD3OUsgIJ_OXpnl8&libraries=places&callback=initMap">
+        </script>
+
+</body>
+
+</html>
